@@ -15,12 +15,12 @@ Kubernetes 모니터링 스택(Prometheus, Grafana, Ansible) 구축 및 트러�
 작업 디렉토리를 생성하고 인벤토리 파일(hosts.ini)을 작성합니다.
 
 Ini, TOML
-[kube-master]
-192.168.137.100 ansible_connection=local
+`[kube-master]
+192.168.137.100 ansible_connection=local`
+
 2. Ansible 플레이북 작성 (deploy-monitoring.yaml)
 최신 kubernetes.core.helm 모듈의 chart_ref 규격에 맞춘 플레이북 전체 코드입니다.
-
-YAML
+`YAML
 - name: Deploy Helm and Prometheus-Grafana Stack on Kubernetes
   hosts: kube-master
   gather_facts: yes
@@ -67,16 +67,19 @@ YAML
               nodePort: 30000
           prometheus:
             prometheusSpec:
-              serviceMonitorSelectorNilUsesHelmValues: false
+              serviceMonitorSelectorNilUsesHelmValues: false`
+
 3. 배포 실행 및 파드 상태 확인
 마스터 노드에서 플레이북을 실행합니다.
 
 Bash
-ansible-playbook -i hosts.ini deploy-monitoring.yaml
+`ansible-playbook -i hosts.ini deploy-monitoring.yaml`
+
 파드가 모두 정상적으로 올라왔는지 확인합니다.
 
 Bash
-kubectl get pods -n monitoring
+`kubectl get pods -n monitoring`
+
 확인 기준: 모든 파드의 상태가 Running (또는 3/3, 2/2)이 될 때까지 기다립니다.
 
 4. 로컬 PC에서 Grafana 웹 접속 방법
@@ -85,7 +88,8 @@ kubectl get pods -n monitoring
 내 로컬 컴퓨터(노트북)의 터미널을 열고 아래 명령어를 입력합니다.
 
 Bash
-ssh -L 30000:localhost:30000 root@192.168.137.100
+`ssh -L 30000:localhost:30000 root@192.168.137.100`
+
 웹 브라우저를 열고 주소창에 입력합니다: http://localhost:30000
 
 로그인 계정 입력:
@@ -106,6 +110,7 @@ Password: prom-operator
 해결 방법 (시크릿 삭제 및 재생성):
 
 Bash
-kubectl delete secret monitoring-stack-grafana -n monitoring
-kubectl rollout restart deployment monitoring-stack-grafana -n monitoring
+`kubectl delete secret monitoring-stack-grafana -n monitoring
+kubectl rollout restart deployment monitoring-stack-grafana -n monitoring`
+
 파드가 다시 3/3 Running 상태가 된 후 기본 계정(admin / prom-operator)으로 로그인합니다.
